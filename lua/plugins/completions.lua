@@ -1,5 +1,13 @@
 return {
     {
+        "hrsh7th/cmp-path",
+        event = "InsertEnter",
+        dependencies = { "hrsh7th/nvim-cmp" },
+        config = function()
+            require("config.path_completion")
+        end,
+    },
+    {
         "hrsh7th/cmp-nvim-lsp",
     },
     {
@@ -10,10 +18,28 @@ return {
         },
     },
     {
+        "hrsh7th/cmp-buffer",
+    },
+    {
         "hrsh7th/nvim-cmp",
         config = function()
             local cmp = require("cmp")
             require("luasnip.loaders.from_vscode").lazy_load()
+
+            local function compare_kind_priority(entry1, entry2)
+                local kind1 = entry1:get_kind()
+                local kind2 = entry2:get_kind()
+
+                if kind1 == kind2 then
+                    return nil
+                end
+
+                if kind1 == cmp.lsp.CompletionItemKind.Text then
+                    return false
+                elseif kind2 == cmp.lsp.CompletionItemKind.Text then
+                    return true
+                end
+            end
 
             cmp.setup({
                 snippet = {
@@ -32,6 +58,20 @@ return {
                     ["<C-e>"] = cmp.mapping.abort(),
                     ["<CR>"] = cmp.mapping.confirm({ select = true }),
                 }),
+                sorting = {
+                    priority_weight = 2,
+                    comparators = {
+                        cmp.config.compare.offset,
+                        cmp.config.compare.exact,
+                        compare_kind_priority,
+                        cmp.config.compare.sort_text,
+                        cmp.config.compare.score,
+                        cmp.config.compare.recently_used,
+                        cmp.config.compare.locality,
+                        cmp.config.compare.length,
+                        cmp.config.compare.order,
+                    },
+                },
                 sources = cmp.config.sources({
                     { name = "nvim_lsp" },
                     { name = "symja" },

@@ -2,10 +2,14 @@
 global_map = function(mode, lhs, rhs, opts)
     local options = { noremap = true, silent = true }
     if opts then
-        vim.tbl_extend("force", options, opts)
+        options = vim.tbl_extend("force", options, opts or {})
+        -- vim.tbl_extend("force", options, opts)
     end
     vim.keymap.set(mode, lhs, rhs, options)
 end
+
+
+global_map("i", "<M-BS>", "<Del>", { desc = "Delete next character" })
 
 -- ====================
 -- Telescope Mappings
@@ -13,10 +17,24 @@ end
 -- invoke find files, live grep, buffers and help
 local builtin = require("telescope.builtin")
 
-global_map("n", "<leader>ff", builtin.find_files, { desc = "Telescope: Find Files" })
-global_map("n", "<leader>fg", builtin.live_grep, { desc = "Telescope: Live Grep" })
-global_map("n", "<leader>fb", builtin.buffers, { desc = "Telescope: Buffers" })
-global_map("n", "<leader>fh", builtin.help_tags, { desc = "Telescope: Help Tags" })
+-- Find
+global_map("n", "<leader>ff", builtin.find_files, { desc = "Find files" })
+global_map("n", "<leader>fg", builtin.git_files, { desc = "Git files" })
+global_map("n", "<leader>fb", builtin.buffers, { desc = "Buffers" })
+global_map("n", "<leader>fr", builtin.oldfiles, { desc = "Recent files" })
+
+-- Search
+global_map("n", "<leader>sg", builtin.live_grep, { desc = "Live grep" })
+global_map("n", "<leader>sw", builtin.grep_string, { desc = "Search word under cursor" })
+global_map("n", "<leader>sb", builtin.current_buffer_fuzzy_find, { desc = "Search current buffer" })
+global_map("n", "<leader>sd", builtin.diagnostics, { desc = "Diagnostics" })
+global_map("n", "<leader>sk", builtin.keymaps, { desc = "Keymaps" })
+global_map("n", "<leader>sh", builtin.help_tags, { desc = "Help tags" })
+global_map("n", "<leader>sr", builtin.resume, { desc = "Resume picker" })
+
+-- Git
+global_map("n", "<leader>gc", builtin.git_commits, { desc = "Git commits" })
+global_map("n", "<leader>gs", builtin.git_status, { desc = "Git status" })
 
 -- Neotree file explorer
 global_map("n", "<C-n>", ":Neotree filesystem toggle right<CR>", { desc = "Neotree: Toggle Explorer" })
@@ -30,7 +48,8 @@ local on_attach = function(client, bufnr)
     local buf_map = function(mode, lhs, rhs, opts)
         local options = { noremap = true, silent = true, buffer = bufnr }
         if opts then
-            vim.tbl_extend("force", options, opts)
+            options = vim.tbl_extend("force", options, opts or {})
+            -- vim.tbl_extend("force", options, opts)
         end
         vim.keymap.set(mode, lhs, rhs, options)
     end
@@ -43,20 +62,38 @@ local on_attach = function(client, bufnr)
     -- Code actions and formatting
     buf_map("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "LSP: Code Action" })
     buf_map("n", "<leader>gf", function()
-        vim.lsp.buf.format({
+        local opts = {
+            bufnr = bufnr,
             formatting_options = {
-                tabSize = vim.bo.shiftwidth,
-                insertSpaces = vim.bo.expandtab,
+                tabSize = vim.bo[bufnr].shiftwidth,
+                insertSpaces = vim.bo[bufnr].expandtab,
             },
-        })
+        }
+
+        if vim.bo[bufnr].filetype == "python" then
+            opts.filter = function(client)
+                return client.name == "null-ls"
+            end
+        end
+
+        vim.lsp.buf.format(opts)
     end, { desc = "LSP: Format Buffer" })
+    vim.keymap.set("n", "<leader>oi", function()
+        vim.lsp.buf.code_action({
+            context = {
+                only = { "source.organizeImports" },
+            },
+            apply = true,
+        })
+    end, { desc = "Organize imports" })
+
     -- Diagnostic navigation and display
     buf_map("n", "<leader>e", vim.diagnostic.open_float, { desc = "LSP: Show Diagnostics in Float" })
-    buf_map("n", "[d", function ()
-        vim.diagnostic.jump({ count = -1})
+    buf_map("n", "[d", function()
+        vim.diagnostic.jump({ count = -1 })
     end, { desc = "LSP: Go to Previous Diagnostic" })
-    buf_map("n", "]d", function ()
-        vim.diagnostic.jump({ count = 1})
+    buf_map("n", "]d", function()
+        vim.diagnostic.jump({ count = 1 })
     end, { desc = "LSP: Go to Next Diagnostic" })
     buf_map("n", "<leader>q", vim.diagnostic.setloclist, { desc = "LSP: Populate Location List with Diagnostics" })
 end
@@ -70,6 +107,20 @@ for _, server in ipairs(servers) do
     vim.lsp.enable(server)
 end
 
+-- Global format buffer
+global_map("n", "<leader>gf", vim.lsp.buf.format, { desc = "Format Buffer" })
+
+-- ====================
+-- TODO Mappings
+-- ====================
+vim.keymap.set("n", "]t", function()
+    require("todo-comments").jump_next()
+end, { desc = "Next todo comment" })
+
+vim.keymap.set("n", "[t", function()
+    require("todo-comments").jump_prev()
+end, { desc = "Previous todo comment" })
+
 -- ====================
 -- Debugger Mappings
 -- ====================
@@ -81,6 +132,13 @@ global_map("n", "<leader>do", dap.step_over, { desc = "DAP: Step Over" })
 global_map("n", "<leader>di", dap.step_into, { desc = "DAP: Step Into" })
 global_map("n", "<leader>du", dap.step_out, { desc = "DAP: Step Out" })
 global_map("n", "<leader>dr", dap.repl.toggle, { desc = "DAP: Toggle REPL" })
+
+-- -- ====================
+-- -- Fzf Mappings
+-- -- ====================
+-- vim.keymap.set({ "n", "v", "i" }, "<C-x><C-f>", function()
+--     FzfLua.complete_path()
+-- end, { silent = true, desc = "Fuzzy complete path" })
 
 -- ====================
 -- Latex
@@ -149,10 +207,10 @@ local ufo = require("ufo")
 
 global_map("n", "zR", ufo.openAllFolds)
 global_map("n", "zM", ufo.closeAllFolds)
-global_map("n", "zr", function ()
+global_map("n", "zr", function()
     ufo.openFoldsExceptKinds({ "comment", "imports", "region" })
 end)
-global_map("n", "zm", function ()
+global_map("n", "zm", function()
     ufo.closeFoldsWith(1)
 end) -- closeAllFolds == closeFoldsWith(0)
 global_map("n", "K", function()

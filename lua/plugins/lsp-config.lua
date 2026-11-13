@@ -21,7 +21,7 @@ return {
         "williamboman/mason-lspconfig.nvim",
         config = function()
             require("mason-lspconfig").setup({
-                ensure_installed = { "lua_ls", "ts_ls", "html", "cssls", "cssmodules_ls", "pyright", "texlab" },
+                ensure_installed = { "lua_ls", "ts_ls", "html", "cssls", "cssmodules_ls", "ruff", "pyright", "texlab" },
             })
         end,
     },
@@ -30,19 +30,46 @@ return {
         config = function()
             local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
-            servers = {
+            local servers = {
                 "lua_ls",
                 "ts_ls",
                 "html",
                 "cssls",
+                "ruff",
                 "pyright",
                 "texlab",
             }
 
             for _, server in ipairs(servers) do
-                vim.lsp.config(server, { capabilities = capabilities })
+                vim.lsp.config(server, {
+                    capabilities = capabilities,
+                })
                 vim.lsp.enable(server)
             end
+
+            -- Ruff configuration
+            vim.lsp.config("ruff", {
+                capabilities = capabilities,
+                init_options = {
+                    settings = {
+                        organizeImports = true,
+                    },
+                },
+                on_attach = function(client)
+                    client.server_capabilities.documentFormattingProvider = false
+                    client.server_capabilities.documentRangeFormattingProvider = false
+                end,
+            })
+
+            -- Pyright configuration
+            vim.lsp.config("pyright", {
+                capabilities = capabilities,
+                settings = {
+                    pyright = {
+                        disableOrganizeImports = true,
+                    },
+                },
+            })
 
             vim.lsp.config("cssmodules_ls", {
                 on_attach = function(client, bufnr)
