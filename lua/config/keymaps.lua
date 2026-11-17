@@ -8,6 +8,8 @@ global_map = function(mode, lhs, rhs, opts)
     vim.keymap.set(mode, lhs, rhs, options)
 end
 
+global_map("n", "<leader>rn", vim.lsp.buf.rename, { desc = "Rename symbol" })
+global_map("n", "<leader>rw", ":%s/\\<<C-r><C-w>\\>//gc<Left><Left><Left>", { desc = "Replace word" })
 
 global_map("i", "<M-BS>", "<Del>", { desc = "Delete next character" })
 

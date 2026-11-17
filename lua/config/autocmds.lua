@@ -14,7 +14,7 @@ vim.api.nvim_create_autocmd("TermOpen", {
 
 vim.api.nvim_create_autocmd({ "BufRead", "BufEnter" }, {
     callback = function()
-        if vim.bo.modifiable then
+        if not vim.bo.modifiable then
             vim.opt_local.spell = false
         end
     end,
