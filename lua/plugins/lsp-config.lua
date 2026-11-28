@@ -1,14 +1,29 @@
 vim.diagnostic.config({
     virtual_text = {
         severity = { min = vim.diagnostic.severity.ERROR },
-        warn = true,
         spacing = 2,
-        source = "always",
+        source = true,
     },
-    signs = { severity = { min = vim.diagnostic.severity.WARN } },
-    underline = { severity = { min = vim.diagnostic.severity.WARN } },
+    signs = {
+        severity = { min = vim.diagnostic.severity.WARN },
+    },
+    underline = {
+        severity = { min = vim.diagnostic.severity.WARN },
+    },
     update_in_insert = false,
 })
+
+local servers = {
+    "lua_ls",
+    "ts_ls",
+    "html",
+    "cssls",
+    "cssmodules_ls",
+    "ruff",
+    "pyright",
+    "texlab",
+    "bashls",
+}
 
 return {
     {
@@ -18,10 +33,27 @@ return {
         end,
     },
     {
+        "WhoIsSethDaniel/mason-tool-installer.nvim",
+        dependencies = {
+            "williamboman/mason.nvim",
+        },
+        opts = {
+            ensure_installed = {
+                "beautysh",
+                "prettier",
+            },
+        },
+    },
+    {
         "williamboman/mason-lspconfig.nvim",
+        dependencies = {
+            "williamboman/mason.nvim",
+            "neovim/nvim-lspconfig",
+        },
         config = function()
             require("mason-lspconfig").setup({
-                ensure_installed = { "lua_ls", "ts_ls", "html", "cssls", "cssmodules_ls", "ruff", "pyright", "texlab" },
+                ensure_installed = servers,
+                automatic_enable = false,
             })
         end,
     },
@@ -30,21 +62,11 @@ return {
         config = function()
             local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
-            local servers = {
-                "lua_ls",
-                "ts_ls",
-                "html",
-                "cssls",
-                "ruff",
-                "pyright",
-                "texlab",
-            }
-
+            -- Default capabilities for all servers
             for _, server in ipairs(servers) do
                 vim.lsp.config(server, {
                     capabilities = capabilities,
                 })
-                vim.lsp.enable(server)
             end
 
             -- Ruff configuration
@@ -71,12 +93,16 @@ return {
                 },
             })
 
+            -- CSS Modules configuration
             vim.lsp.config("cssmodules_ls", {
+                capabilities = capabilities,
                 on_attach = function(client, bufnr)
                     client.server_capabilities.definitionProvider = false
                     -- your on_attach logic here
                 end,
-                init_options = { camelCase = "dashes" },
+                init_options = {
+                    camelCase = "dashes",
+                },
                 filetypes = {
                     "javascript",
                     "javascriptreact",
@@ -87,6 +113,11 @@ return {
                     "sass",
                 },
             })
+
+            -- Enable servers after configuring them
+            for _, server in ipairs(servers) do
+                vim.lsp.enable(server)
+            end
         end,
     },
 }

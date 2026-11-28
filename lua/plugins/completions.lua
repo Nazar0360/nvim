@@ -3,9 +3,6 @@ return {
         "hrsh7th/cmp-path",
         event = "InsertEnter",
         dependencies = { "hrsh7th/nvim-cmp" },
-        config = function()
-            require("config.path_completion")
-        end,
     },
     {
         "hrsh7th/cmp-nvim-lsp",
@@ -75,9 +72,17 @@ return {
                 sources = cmp.config.sources({
                     { name = "nvim_lsp" },
                     { name = "symja" },
-                    { name = "luasnip" }, -- For luasnip users.
+                    { name = "luasnip" },
                 }, {
                     { name = "buffer" },
+                    { name = "path" },
+                }),
+            })
+
+            cmp.setup.filetype("gitcommit", {
+                sources = cmp.config.sources({
+                    { name = "path" },
+                    { name = "git" },
                 }),
             })
         end,

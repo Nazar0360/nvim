@@ -14,6 +14,23 @@ global_map("n", "<leader>rw", ":%s/\\<<C-r><C-w>\\>//gc<Left><Left><Left>", { de
 global_map("i", "<M-BS>", "<Del>", { desc = "Delete next character" })
 
 -- ====================
+-- LuaSnip Mappings
+-- ====================
+local ls = require("luasnip")
+
+vim.keymap.set({ "i", "s" }, "<Tab>", function()
+    if ls.jumpable(1) then
+        ls.jump(1)
+    end
+end)
+
+vim.keymap.set({ "i", "s" }, "<S-Tab>", function()
+    if ls.jumpable(-1) then
+        ls.jump(-1)
+    end
+end)
+
+-- ====================
 -- Telescope Mappings
 -- ====================
 -- invoke find files, live grep, buffers and help
