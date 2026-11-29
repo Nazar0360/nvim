@@ -18,17 +18,21 @@ global_map("i", "<M-BS>", "<Del>", { desc = "Delete next character" })
 -- ====================
 local ls = require("luasnip")
 
-vim.keymap.set({ "i", "s" }, "<Tab>", function()
+global_map({ "i", "s" }, "<Tab>", function()
     if ls.jumpable(1) then
         ls.jump(1)
+    else
+        return "<Tab>"
     end
-end)
+end, { expr = true })
 
-vim.keymap.set({ "i", "s" }, "<S-Tab>", function()
+global_map({ "i", "s" }, "<S-Tab>", function()
     if ls.jumpable(-1) then
         ls.jump(-1)
+    else
+        return "<S-Tab>"
     end
-end)
+end, { expr = true })
 
 -- ====================
 -- Telescope Mappings
