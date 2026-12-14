@@ -28,6 +28,7 @@ return {
             sources = {
                 null_ls.builtins.formatting.stylua,
                 null_ls.builtins.formatting.prettier,
+                null_ls.builtins.formatting.clang_format,
                 require("none-ls.formatting.beautysh"),
                 -- require("none-ls.formatting.ruff"),
                 ruff_format,

@@ -1,3 +1,6 @@
+local keymaps = require("config.lsp-keymaps")
+local on_attach = keymaps.on_attach
+
 vim.diagnostic.config({
     virtual_text = {
         severity = { min = vim.diagnostic.severity.ERROR },
@@ -20,9 +23,10 @@ local servers = {
     "cssls",
     "cssmodules_ls",
     "ruff",
-    "pyright",
+    "basedpyright",
     "texlab",
     "bashls",
+    "clangd",
 }
 
 return {
@@ -66,6 +70,7 @@ return {
             for _, server in ipairs(servers) do
                 vim.lsp.config(server, {
                     capabilities = capabilities,
+                    on_attach = on_attach,
                 })
             end
 
@@ -77,18 +82,33 @@ return {
                         organizeImports = true,
                     },
                 },
-                on_attach = function(client)
+                on_attach = function(client, bufnr)
+                    -- on_attach(client, bufnr)
+
                     client.server_capabilities.documentFormattingProvider = false
                     client.server_capabilities.documentRangeFormattingProvider = false
                 end,
             })
 
             -- Pyright configuration
-            vim.lsp.config("pyright", {
+            vim.lsp.config("basedpyright", {
                 capabilities = capabilities,
                 settings = {
-                    pyright = {
+                    basedpyright = {
                         disableOrganizeImports = true,
+                        analysis = {
+                            typeCheckingMode = "recommended",
+                            diagnosticMode = "workspace",
+
+                            diagnosticSeverityOverrides = {
+                                reportUnusedCallResult = "none",
+                                reportUnusedImport = "none",
+                                reportUndefinedVariable = "none",
+                                reportAny = "none",
+                                reportExplicitAny = "none",
+                                reportUnannotatedClassAttribute = "none",
+                            },
+                        },
                     },
                 },
             })
@@ -97,8 +117,9 @@ return {
             vim.lsp.config("cssmodules_ls", {
                 capabilities = capabilities,
                 on_attach = function(client, bufnr)
+                    on_attach(client, bufnr)
+
                     client.server_capabilities.definitionProvider = false
-                    -- your on_attach logic here
                 end,
                 init_options = {
                     camelCase = "dashes",
